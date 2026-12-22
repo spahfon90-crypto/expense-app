@@ -104,6 +104,12 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--nav)
 nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
   padding:8px 1px 7px;font-size:11.5px;white-space:nowrap;font-weight:700;color:var(--muted);min-height:58px}
 nav.tabs button .ic{font-size:21px;line-height:1}
+.ic svg,.dot svg{display:block}
+nav.tabs button .ic svg{width:26px;height:26px}
+.empty .ic svg{width:60px;height:60px;color:var(--teal);margin:0 auto}
+.dot svg{width:26px;height:26px}
+.opt .ic svg{width:22px;height:22px}
+h3 svg{width:23px;height:23px;vertical-align:-5px}
 nav.tabs button.on{color:var(--teal)}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(8,25,20,.5);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -274,9 +280,23 @@ save();
 /* ============ حالة الواجهة ============ */
 var UI={view:"needs",period:"month",month:curMonthKey(),year:new Date().getFullYear(),
  openList:null,openDebt:null,statsTab:"cat"};
+
+/* أيقونتا التوفير وديوني — رسم داخلي بمعنى الصورة: صندوق ادخار وعملة، ويد تمسك أوراقًا نقدية */
+var ICON_SAVE="<svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+
+ "<path d='M37 3v7M33.5 6.5h7'/><path d='M43.5 12v6M40.5 15h6'/>"+
+ "<circle cx='22' cy='13' r='8'/>"+
+ "<text x='22' y='17.5' text-anchor='middle' font-size='12' font-weight='800' fill='currentColor' stroke='none'>$</text>"+
+ "<path d='M8 28l7-7h14l7 7'/><rect x='8' y='28' width='28' height='14' rx='2.5'/><path d='M17 24.5h10'/></svg>";
+var ICON_DEBT="<svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+
+ "<path d='M37 9l6.5-2.5v24L37 34'/>"+
+ "<rect x='20' y='6' width='17' height='28' rx='2.5'/>"+
+ "<circle cx='28.5' cy='19' r='5.5'/>"+
+ "<text x='28.5' y='23' text-anchor='middle' font-size='10' font-weight='800' fill='currentColor' stroke='none'>$</text>"+
+ "<path fill='currentColor' stroke='none' d='M3 41 L15 31.5 Q17.5 29.6 20.5 30.6 L27 33 Q30 34.2 29 37.2 Q28.2 39.6 24.5 39.4 L13 43.5 Q7 45.5 3 45 Z'/>"+
+ "<path fill='currentColor' stroke='none' d='M17.5 34.5 Q19.5 29 24.5 29.3 Q27.8 29.6 27 32.8 Q26.3 35.6 21.8 36.2 Q17.8 36.6 17.5 34.5 Z'/></svg>";
 var TABS=[
  {id:"needs",name:"أحتاج شراءه",ic:"🛒"},{id:"lists",name:"قوائم المصاريف",ic:"🧾"},
- {id:"budget",name:"الميزانية",ic:"💰"},{id:"debts",name:"ديوني",ic:"🤝"},{id:"savings",name:"التوفير",ic:"🐷"}];
+ {id:"budget",name:"الميزانية",ic:"💰"},{id:"debts",name:"ديوني",ic:ICON_DEBT},{id:"savings",name:"التوفير",ic:ICON_SAVE}];
 
 function catById(id){return S.categories.filter(function(c){return c.id===id})[0]||{name:"أخرى",color:"#5f726b"}}
 function listById(id){return S.lists.filter(function(l){return l.id===id})[0]||{name:"—",color:"#5f726b"}}
@@ -611,7 +631,7 @@ function budgetPlus(){
   {ic:"📋",label:"كشف الميزانية",sub:"كل حركاتها: إضافة وشراء وادّخار وديون",fn:function(){
     openSheet("<h3>كشف الميزانية — "+periodLbl()+"</h3><p class='desc'>الباقي الآن: <b>"+money(budgetCalc().remain)+"</b></p>"+kashfHtml()+
      "<div class='btnrow'><button class='btn-main' onclick='closeSheet()'>إغلاق</button></div>")}},
-  {ic:"🐷",label:"ادّخر من الميزانية",sub:"ينقل مبلغًا من الباقي إلى التوفير",fn:saveFromBudgetForm}])}
+  {ic:ICON_SAVE,label:"ادّخر من الميزانية",sub:"ينقل مبلغًا من الباقي إلى التوفير",fn:saveFromBudgetForm}])}
 function addBudgetForm(){
  var mk=UI.period==="month"?UI.month:curMonthKey();
  openSheet("<h3>إضافة ميزانية</h3><p class='desc'>الميزانية شهرية: كل شهر له مبلغه، والسنة مجموع شهورها. ميزانية "+monthLbl(mk)+" الحالية: <b>"+money(S.budgets[mk]||0)+"</b></p>"+
@@ -628,7 +648,7 @@ function addBudgetForm(){
   toast("أُضيفت "+money(amt)+" لميزانية "+monthLbl(m))}}
 function saveFromBudgetForm(){
  var c=budgetCalc();
- openSheet("<h3>ادّخر من الميزانية 🐷</h3><p class='desc'>الباقي في ميزانية "+periodLbl()+": <b>"+money(c.remain)+"</b>. المبلغ سينتقل إلى «التوفير» ويُسجَّل في كشف الميزانية.</p>"+
+ openSheet("<h3>ادّخر من الميزانية "+ICON_SAVE+"</h3><p class='desc'>الباقي في ميزانية "+periodLbl()+": <b>"+money(c.remain)+"</b>. المبلغ سينتقل إلى «التوفير» ويُسجَّل في كشف الميزانية.</p>"+
   "<label>اسم الادّخار</label><input id='sName' placeholder='مثال: صندوق الطوارئ'>"+
   "<label>المبلغ (ر.س)</label><input id='sAmt' type='number' inputmode='decimal' min='0' step='any'>"+
   "<label>التاريخ</label><input id='sDate' type='date' value='"+periodDefaultDate()+"'>"+
@@ -711,7 +731,7 @@ function viewDebtDetail(){
  h+="<div class='grid2 two'>"+
   "<div class='stat'><div class='cap'>إجمالي الديون</div><div class='val'>"+money(sum(list))+"</div></div>"+
   "<div class='stat'><div class='cap'>الباقي</div><div class='val "+(type==="for"?"grn":"red")+"'>"+money(sum(list,debtRemain))+"</div></div></div>";
- if(!list.length)h+="<div class='empty'><div class='ic'>🤝</div><p>لا ديون بتاريخ "+periodLbl()+" هنا."+
+ if(!list.length)h+="<div class='empty'><div class='ic'>"+ICON_DEBT+"</div><p>لا ديون بتاريخ "+periodLbl()+" هنا."+
    (debtList(type).length?"<br>عندك "+debtList(type).length+" دين في فترات أخرى — غيّر الشهر/السنة من الأعلى لعرضها.":"")+"</p>"+
    "<button class='addbtn' onclick=\"debtForm('"+type+"',null)\">+ تسجيل دين</button></div>";
  h+=list.map(function(d){
@@ -780,11 +800,11 @@ function viewSavings(){
   "<div class='big'>"+money(sum(S.savings))+"</div>"+
   "<div class='sub'>منه "+money(sum(items))+" في "+periodLbl()+" · اضغط أي ادّخار لخياراته</div></div>";
  h+="<h2 class='sec'>مدخراتي<span class='sp'></span><button class='addbtn' onclick='savingForm(null)'>+ ادّخار</button></h2>";
- if(!items.length)h+="<div class='empty'><div class='ic'>🐷</div><p>لا ادّخار في "+periodLbl()+".<br>أضف ادّخارًا، أو ادّخر من باقي ميزانيتك من قسم الميزانية.</p>"+
+ if(!items.length)h+="<div class='empty'><div class='ic'>"+ICON_SAVE+"</div><p>لا ادّخار في "+periodLbl()+".<br>أضف ادّخارًا، أو ادّخر من باقي ميزانيتك من قسم الميزانية.</p>"+
    "<button class='addbtn' onclick='savingForm(null)'>+ إضافة ادّخار</button></div>";
  h+=items.map(function(x){
   return "<button class='item' onclick=\"savingOptions('"+x.id+"')\">"+
-   "<span class='dot' style='background:#1e8a5a'>🐷</span>"+
+   "<span class='dot' style='background:#1e8a5a'>"+ICON_SAVE+"</span>"+
    "<span class='mid'><span class='nm'>"+esc(x.name)+"</span>"+
    "<span class='meta' style='display:block'>"+fmtDate(x.date)+(x.moveId?" · من الميزانية":"")+"</span></span>"+
    "<span class='amt'>"+num(x.amount)+" <small>ر.س</small></span></button>"}).join("");
@@ -805,7 +825,7 @@ function savingForm(id){
    if(x.moveId){var mv=S.moves.filter(function(m){return m.id===x.moveId})[0];
     if(mv){mv.amount=amt;mv.date=data.date;mv.label="ادّخار من الميزانية: "+name}}}
   else S.savings.push(Object.assign({id:uid()},data));
-  save();closeSheet();jumpToDate(data.date);render();toast(x?"تم التعديل":"أُضيف الادّخار 🐷")}}
+  save();closeSheet();jumpToDate(data.date);render();toast(x?"تم التعديل":"أُضيف الادّخار")}}
 function savingOptions(id){
  var x=S.savings.filter(function(s){return s.id===id})[0];if(!x)return;
  optionsSheet(x.name,fmtDate(x.date)+" · "+money(x.amount),[
