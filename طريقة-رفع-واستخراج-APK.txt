@@ -1,0 +1,1 @@
+أنشئ مستودعًا باسم expense-app، وفك ضغط ZIP وارفع محتوياته لا ملف ZIP نفسه، بحيث تظهر expense.html وresources/icon.png و.github/workflows/build-apk.yml. ثم من Actions شغّل Build Expense APK وحمّل expense-apk وثبّت app-debug.apk.
